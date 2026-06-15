@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Cybercrime Portal{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue: #2563eb; --blue-light: #EFF6FF; --blue-text: #1D4ED8;
+      --green-light: #F0FDF4; --green-text: #15803D;
+      --yellow-light: #FEF9C3; --yellow-text: #854D0E;
+      --red-light: #FEF2F2; --red-text: #B91C1C;
+      --gray-light: #F1F5F9; --gray-text: #475569;
+      --border: #E2E8F0; --text: #0F172A; --text-muted: #64748B;
+      --bg: #F8FAFC; --surface: #FFFFFF;
+      --radius: 8px; --radius-lg: 12px;
+    }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; min-height: 100vh; }
+    nav { background: var(--surface); border-bottom: 1px solid var(--border); height: 56px; display: flex; align-items: center; padding: 0 24px; gap: 24px; position: sticky; top: 0; z-index: 100; }
+    .nav-brand { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--text); text-decoration: none; white-space: nowrap; }
+    .nav-brand .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); flex-shrink: 0; }
+    .nav-links { display: flex; gap: 2px; flex: 1; }
+    .nav-links a { font-size: 13px; color: var(--text-muted); text-decoration: none; padding: 6px 12px; border-radius: var(--radius); transition: background 0.15s, color 0.15s; }
+    .nav-links a:hover { background: var(--gray-light); color: var(--text); }
+    .nav-right { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--blue-light); color: var(--blue-text); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; border: 1px solid var(--border); flex-shrink: 0; }
+    .role-pill { font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 500; border: 1px solid var(--border); color: var(--text-muted); background: var(--gray-light); }
+    .nav-logout { font-size: 13px; color: var(--text-muted); text-decoration: none; padding: 6px 12px; border-radius: var(--radius); border: 1px solid var(--border); transition: all 0.15s; }
+    .nav-logout:hover { background: var(--red-light); color: var(--red-text); border-color: #FECACA; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+    .container-sm { max-width: 460px; margin: 48px auto; padding: 0 24px; }
+    .page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 28px; gap: 16px; flex-wrap: wrap; }
+    .page-header h1 { font-size: 20px; font-weight: 600; color: var(--text); letter-spacing: -0.3px; }
+    .page-header p { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+    .flash-wrap { max-width: 1100px; margin: 16px auto 0; padding: 0 24px; }
+    .flash { padding: 10px 14px; border-radius: var(--radius); font-size: 13px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .flash-success { background: var(--green-light); color: var(--green-text); border: 1px solid #BBF7D0; }
+    .flash-error { background: var(--red-light); color: var(--red-text); border: 1px solid #FECACA; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 20px; }
+    .card-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 18px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; }
+    .stat-num { font-size: 26px; font-weight: 600; color: var(--text); letter-spacing: -0.5px; }
+    .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; }
+    thead th { padding: 10px 16px; text-align: left; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; background: var(--bg); border-bottom: 1px solid var(--border); }
+    tbody td { padding: 12px 16px; font-size: 13px; color: var(--text); border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: #F8FAFC; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+    .pill::before { content: ''; width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+    .pill-pending { background: var(--yellow-light); color: var(--yellow-text); }
+    .pill-pending::before { background: #CA8A04; }
+    .pill-under_review { background: var(--blue-light); color: var(--blue-text); }
+    .pill-under_review::before { background: var(--blue); }
+    .pill-resolved { background: var(--green-light); color: var(--green-text); }
+    .pill-resolved::before { background: #22C55E; }
+    .pill-closed { background: var(--gray-light); color: var(--gray-text); }
+    .pill-closed::before { background: #94A3B8; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: var(--radius); font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none; border: 1px solid transparent; transition: all 0.15s; white-space: nowrap; font-family: inherit; }
+    .btn-primary { background: var(--blue); color: white; border-color: var(--blue); }
+    .btn-primary:hover { background: #1D4ED8; border-color: #1D4ED8; }
+    .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { background: var(--gray-light); }
+    .btn-sm { padding: 5px 12px; font-size: 12px; }
+    .btn i { font-size: 15px; }
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 7px; }
+    .field input, .field select, .field textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius); font-size: 14px; color: var(--text); background: var(--surface); font-family: inherit; transition: border-color 0.15s, box-shadow 0.15s; outline: none; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    .field input.input-error { border-color: #EF4444; }
+    .field .error-msg { font-size: 12px; color: var(--red-text); margin-top: 5px; display: none; }
+    .field .error-msg.show { display: block; }
+    .field .hint { font-size: 12px; color: var(--text-muted); margin-top: 5px; }
+    .field .char-count { font-size: 12px; color: var(--text-muted); margin-top: 5px; text-align: right; }
+    .field .char-count.warn { color: var(--yellow-text); }
+    .upload-area { border: 1.5px dashed var(--border); border-radius: var(--radius-lg); padding: 32px 20px; text-align: center; cursor: pointer; transition: all 0.15s; position: relative; }
+    .upload-area:hover, .upload-area.dragover { border-color: var(--blue); background: var(--blue-light); }
+    .upload-area i { font-size: 28px; color: var(--text-muted); margin-bottom: 10px; display: block; }
+    .upload-area p { font-size: 13px; color: var(--text-muted); }
+    .upload-area span { color: var(--blue); font-weight: 500; }
+    .upload-area input[type=file] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .file-list { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .file-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; background: var(--gray-light); border-radius: var(--radius); font-size: 13px; }
+    .file-item i { font-size: 16px; color: var(--text-muted); }
+    .file-item .file-name { flex: 1; font-weight: 500; }
+    .file-item .file-size { color: var(--text-muted); font-size: 12px; }
+    .hash { font-family: 'Courier New', monospace; font-size: 11px; color: var(--text-muted); word-break: break-all; }
+    .hash-copy { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; padding: 2px 6px; border-radius: 4px; transition: background 0.15s; border: none; background: none; font-family: 'Courier New', monospace; font-size: 11px; color: var(--text-muted); }
+    .hash-copy:hover { background: var(--gray-light); }
+    .hash-copy.copied { color: var(--green-text); }
+    .chain-yes { color: var(--green-text); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+    .chain-no { color: var(--text-muted); font-size: 12px; }
+    .verified { color: var(--green-text); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+    .not-verified { color: var(--red-text); font-size: 12px; font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+    .detail-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+    .detail-row { display: flex; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-label { width: 140px; flex-shrink: 0; color: var(--text-muted); font-weight: 500; }
+    .auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 32px; }
+    .auth-card h1 { font-size: 20px; font-weight: 600; margin-bottom: 6px; }
+    .auth-card .subtitle { font-size: 13px; color: var(--text-muted); margin-bottom: 28px; }
+    .auth-link { font-size: 13px; color: var(--text-muted); text-align: center; margin-top: 20px; }
+    .auth-link a { color: var(--blue); text-decoration: none; font-weight: 500; }
+    .hero { padding: 72px 24px 64px; text-align: center; border-bottom: 1px solid var(--border); background: var(--surface); }
+    .hero h1 { font-size: 36px; font-weight: 700; letter-spacing: -1px; color: var(--text); margin-bottom: 14px; line-height: 1.2; }
+    .hero h1 span { color: var(--blue); }
+    .hero p { font-size: 15px; color: var(--text-muted); max-width: 500px; margin: 0 auto 32px; line-height: 1.7; }
+    .hero-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .features-strip { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--border); background: var(--surface); }
+    .feature-item { padding: 28px 24px; border-right: 1px solid var(--border); }
+    .feature-item:last-child { border-right: none; }
+    .feature-icon { width: 36px; height: 36px; border-radius: var(--radius); background: var(--blue-light); display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+    .feature-icon i { font-size: 18px; color: var(--blue); }
+    .feature-item h3 { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .feature-item p { font-size: 12px; color: var(--text-muted); line-height: 1.6; }
+    .side-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; }
+    .side-panel h3 { font-size: 13px; font-weight: 600; margin-bottom: 16px; color: var(--text); }
+    #toast { position: fixed; bottom: 24px; right: 24px; background: var(--text); color: white; padding: 10px 16px; border-radius: var(--radius); font-size: 13px; display: none; z-index: 9999; }
+    @media (max-width: 768px) { .detail-grid { grid-template-columns: 1fr; } .features-strip { grid-template-columns: 1fr 1fr; } .stat-grid { grid-template-columns: 1fr 1fr; } .nav-links { display: none; } .hero h1 { font-size: 26px; } }
+  </style>
+</head>
+<body>
+<nav>
+  <a href="{{ url_for('main.index') }}" class="nav-brand">
+    <div class="dot"></div>
+    Cybercrime Portal
+  </a>
+  <div class="nav-links">
+    {% if current_user.is_authenticated %}
+      {% if current_user.role in ('citizen', 'officer') %}<a href="{{ url_for('complaints.submit') }}">Submit complaint</a>{% endif %}
+      {% if current_user.role == 'citizen' %}<a href="{{ url_for('complaints.my_complaints') }}">My complaints</a>{% endif %}
+      {% if current_user.role in ('investigator', 'officer', 'admin') %}
+        <a href="{{ url_for('investigator.dashboard') }}">Investigate</a>
+        <a href="{{ url_for('complaints.all_complaints') }}">All complaints</a>
+      {% endif %}
+      <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}">Login</a>
+      <a href="{{ url_for('auth.register') }}">Register</a>
+    {% endif %}
+  </div>
+  {% if current_user.is_authenticated %}
+  <div class="nav-right">
+    <span class="role-pill">{{ current_user.role }}</span>
+    <div class="avatar">{{ current_user.username[:2].upper() }}</div>
+    <a href="{{ url_for('auth.logout') }}" class="nav-logout">Logout</a>
+  </div>
+  {% endif %}
+</nav>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-wrap">
+    {% for category, message in messages %}
+      <div class="flash flash-{{ 'error' if category == 'error' else 'success' }}">
+        <i class="ti ti-{{ 'alert-circle' if category == 'error' else 'circle-check' }}"></i>
+        {{ message }}
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+{% block content %}{% endblock %}
+<div id="toast"></div>
+<script>
+function showToast(msg,duration=2500){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',duration);}
+function copyHash(text,el){navigator.clipboard.writeText(text).then(()=>{el.classList.add('copied');el.querySelector('i').className='ti ti-check';showToast('Hash copied');setTimeout(()=>{el.classList.remove('copied');el.querySelector('i').className='ti ti-copy';},2000);});}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Submit complaint{% endblock %}
+{% block content %}
+<div class="container" style="max-width:680px;">
+  <div class="page-header">
+    <div>
+      <h1>Submit a complaint</h1>
+      <p>Provide incident details and upload any evidence files</p>
+    </div>
+  </div>
+  <div class="card">
+    <form method="POST" enctype="multipart/form-data" id="submitForm">
+      <div class="field">
+        <label>Title</label>
+        <input type="text" name="title" id="title" required maxlength="200" placeholder="Brief title describing the incident">
+        <div class="error-msg" id="title-err">Please provide a title</div>
+      </div>
+      <div class="field">
+        <label>Complaint type</label>
+        <select name="complaint_type" id="complaint_type" required>
+          <option value="">Select type...</option>
+          {% for ct in complaint_types %}
+            <option value="{{ ct }}">{{ ct.replace('_',' ').title() }}</option>
+          {% endfor %}
+        </select>
+        <div class="error-msg" id="type-err">Please select a complaint type</div>
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <textarea name="description" id="description" rows="5" required maxlength="2000" placeholder="Describe the incident in detail — include dates, parties involved, and any relevant context..."></textarea>
+        <div class="char-count" id="desc-count">0 / 2000</div>
+        <div class="error-msg" id="desc-err">Please provide a description</div>
+      </div>
+      <div class="field">
+        <label>Evidence files <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--text-muted)">(optional)</span></label>
+        <div class="upload-area" id="uploadArea">
+          <i class="ti ti-upload" aria-hidden="true"></i>
+          <p><span>Click to upload</span> or drag and drop files here</p>
+          <p style="margin-top:6px;font-size:11px;">PNG, JPG, PDF, TXT, EML, MSG, CSV — max 16MB each</p>
+          <input type="file" name="evidence" id="fileInput" multiple accept=".png,.jpg,.jpeg,.gif,.pdf,.txt,.eml,.msg,.csv">
+        </div>
+        <div class="file-list" id="fileList"></div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button type="submit" class="btn btn-primary"><i class="ti ti-send"></i> Submit complaint</button>
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const desc = document.getElementById('description');
+const count = document.getElementById('desc-count');
+desc.addEventListener('input', () => {
+  const len = desc.value.length;
+  count.textContent = len + ' / 2000';
+  count.className = 'char-count' + (len > 1800 ? ' warn' : '');
+});
+
+const fileInput = document.getElementById('fileInput');
+const fileList = document.getElementById('fileList');
+const uploadArea = document.getElementById('uploadArea');
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1048576).toFixed(1) + ' MB';
+}
+
+function renderFiles(files) {
+  fileList.innerHTML = '';
+  Array.from(files).forEach(f => {
+    const item = document.createElement('div');
+    item.className = 'file-item';
+    item.innerHTML = `<i class="ti ti-file" aria-hidden="true"></i><span class="file-name">${f.name}</span><span class="file-size">${formatSize(f.size)}</span>`;
+    fileList.appendChild(item);
+  });
+}
+
+fileInput.addEventListener('change', () => renderFiles(fileInput.files));
+uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.classList.add('dragover'); });
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+uploadArea.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadArea.classList.remove('dragover');
+  const dt = new DataTransfer();
+  Array.from(e.dataTransfer.files).forEach(f => dt.items.add(f));
+  fileInput.files = dt.files;
+  renderFiles(fileInput.files);
+});
+
+document.getElementById('submitForm').addEventListener('submit', function(e) {
+  let valid = true;
+  if (!document.getElementById('title').value.trim()) { document.getElementById('title').classList.add('input-error'); document.getElementById('title-err').classList.add('show'); valid = false; }
+  else { document.getElementById('title').classList.remove('input-error'); document.getElementById('title-err').classList.remove('show'); }
+  if (!document.getElementById('complaint_type').value) { document.getElementById('type-err').classList.add('show'); valid = false; }
+  else { document.getElementById('type-err').classList.remove('show'); }
+  if (!desc.value.trim()) { desc.classList.add('input-error'); document.getElementById('desc-err').classList.add('show'); valid = false; }
+  else { desc.classList.remove('input-error'); document.getElementById('desc-err').classList.remove('show'); }
+  if (!valid) e.preventDefault();
+});
+</script>
+{% endblock %}

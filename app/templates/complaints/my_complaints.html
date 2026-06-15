@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}My complaints{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>My complaints</h1>
+      <p>Track the status of your submitted complaints</p>
+    </div>
+    <a href="{{ url_for('complaints.submit') }}" class="btn btn-primary"><i class="ti ti-plus"></i> New complaint</a>
+  </div>
+  {% if complaints %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Title</th><th>Type</th><th>Status</th><th>Date submitted</th></tr></thead>
+      <tbody>
+        {% for c in complaints %}
+        <tr style="cursor:pointer" onclick="window.location='{{ url_for('complaints.detail', id=c.id) }}'">
+          <td style="color:var(--text-muted);font-family:monospace">#{{ c.id }}</td>
+          <td><strong>{{ c.title }}</strong></td>
+          <td>{{ c.complaint_type.replace('_',' ').title() }}</td>
+          <td><span class="pill pill-{{ c.status }}">{{ c.status.replace('_',' ').title() }}</span></td>
+          <td style="color:var(--text-muted)">{{ c.submitted_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card" style="text-align:center;padding:48px;">
+    <i class="ti ti-inbox" style="font-size:32px;color:var(--text-muted);display:block;margin-bottom:12px;" aria-hidden="true"></i>
+    <p style="color:var(--text-muted);margin-bottom:16px;">No complaints submitted yet</p>
+    <a href="{{ url_for('complaints.submit') }}" class="btn btn-primary">Submit your first complaint</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

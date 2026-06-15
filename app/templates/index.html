@@ -1,8 +1,34 @@
-<!DOCTYPE html>
-<html>
-<head><title>Cybercrime Portal</title></head>
-<body>
-<h1>Blockchain Cybercrime Portal</h1>
-<p>Week 1 complete — Flask is running!</p>
-</body>
-</html>
+{% extends 'base.html' %}
+{% block title %}Cybercrime Portal{% endblock %}
+{% block content %}
+<div class="hero">
+  <h1>Blockchain-based <span>cybercrime</span> reporting</h1>
+  <p>Submit complaints and upload digital evidence. Every file is hashed with SHA-256 and stored immutably on an Ethereum smart contract.</p>
+  <div class="hero-btns">
+    <a href="{{ url_for('auth.register') }}" class="btn btn-primary"><i class="ti ti-plus"></i> Get started</a>
+    <a href="{{ url_for('auth.login') }}" class="btn btn-secondary">Login</a>
+  </div>
+</div>
+<div class="features-strip">
+  <div class="feature-item">
+    <div class="feature-icon"><i class="ti ti-shield-lock" aria-hidden="true"></i></div>
+    <h3>SHA-256 evidence hashing</h3>
+    <p>Every uploaded file is cryptographically hashed before storage.</p>
+  </div>
+  <div class="feature-item">
+    <div class="feature-icon"><i class="ti ti-link" aria-hidden="true"></i></div>
+    <h3>On-chain storage</h3>
+    <p>Hashes are written to an Ethereum smart contract — immutable and traceable.</p>
+  </div>
+  <div class="feature-item">
+    <div class="feature-icon"><i class="ti ti-file-certificate" aria-hidden="true"></i></div>
+    <h3>Forensic PDF reports</h3>
+    <p>Investigators generate certified reports suitable for legal proceedings.</p>
+  </div>
+  <div class="feature-item">
+    <div class="feature-icon"><i class="ti ti-users" aria-hidden="true"></i></div>
+    <h3>Role-based access</h3>
+    <p>Citizens, investigators, officers and admins each see the right view.</p>
+  </div>
+</div>
+{% endblock %}

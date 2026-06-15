@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Complaint #{{ complaint.id }}{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>Complaint #{{ complaint.id }}</h1>
+      <p>{{ complaint.title }}</p>
+    </div>
+    <span class="pill pill-{{ complaint.status }}" style="font-size:12px;padding:5px 12px;">{{ complaint.status.replace('_',' ').title() }}</span>
+  </div>
+  <div class="detail-grid">
+    <div>
+      <div class="card">
+        <div class="card-title">Details</div>
+        <div class="detail-row"><span class="detail-label">Type</span><span>{{ complaint.complaint_type.replace('_',' ').title() }}</span></div>
+        <div class="detail-row"><span class="detail-label">Submitted</span><span>{{ complaint.submitted_at.strftime('%Y-%m-%d %H:%M') }}</span></div>
+        <div class="detail-row"><span class="detail-label">Submitter</span><span>{{ complaint.submitter.username }}</span></div>
+        {% if complaint.assignee %}<div class="detail-row"><span class="detail-label">Assigned to</span><span>{{ complaint.assignee.username }}</span></div>{% endif %}
+      </div>
+      <div class="card">
+        <div class="card-title">Description</div>
+        <p style="font-size:13px;line-height:1.7;color:var(--text)">{{ complaint.description }}</p>
+      </div>
+      {% if complaint.evidence %}
+      <div class="card">
+        <div class="card-title">Evidence files</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Filename</th><th>Type</th><th>SHA-256 hash</th><th>Blockchain</th><th>Uploaded</th></tr></thead>
+            <tbody>
+              {% for item in complaint.evidence %}
+              <tr>
+                <td><i class="ti ti-file" style="font-size:13px;color:var(--text-muted);margin-right:6px" aria-hidden="true"></i>{{ item.original_filename }}</td>
+                <td>{{ item.file_type.title() }}</td>
+                <td>
+                  <button class="hash-copy" onclick="copyHash('{{ item.file_hash }}', this)" title="Copy full hash">
+                    {{ item.file_hash[:20] }}…
+                    <i class="ti ti-copy" aria-hidden="true"></i>
+                  </button>
+                </td>
+                <td>
+                  {% if item.blockchain_stored %}
+                    <span class="chain-yes"><i class="ti ti-circle-check" aria-hidden="true"></i> Stored</span>
+                  {% else %}
+                    <span class="chain-no">—</span>
+                  {% endif %}
+                </td>
+                <td style="color:var(--text-muted)">{{ item.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    <div>
+      <div class="side-panel" style="background:var(--blue-light);border-color:#BFDBFE;">
+        <h3 style="color:var(--blue-text)">Status</h3>
+        <span class="pill pill-{{ complaint.status }}">{{ complaint.status.replace('_',' ').title() }}</span>
+      </div>
+    </div>
+  </div>
+  <a href="{{ url_for('complaints.my_complaints') }}" class="btn btn-secondary"><i class="ti ti-arrow-left"></i> Back</a>
+</div>
+{% endblock %}

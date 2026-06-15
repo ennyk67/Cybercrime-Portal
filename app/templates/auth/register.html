@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Register{% endblock %}
+{% block content %}
+<div class="container-sm">
+  <div class="auth-card">
+    <h1>Create account</h1>
+    <p class="subtitle">Fill in your details to get started</p>
+    <form method="POST" id="regForm" novalidate>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" name="username" id="username" required minlength="3">
+        <div class="error-msg" id="username-err">Username must be at least 3 characters</div>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" name="email" id="email" required>
+        <div class="error-msg" id="email-err">Please enter a valid email address</div>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password" id="password" required minlength="6">
+        <div class="error-msg" id="password-err">Password must be at least 6 characters</div>
+        <div class="hint">Minimum 6 characters</div>
+      </div>
+      <div class="field">
+        <label>Confirm password</label>
+        <input type="password" name="confirm_password" id="confirm_password" required>
+        <div class="error-msg" id="confirm-err">Passwords do not match</div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%">Create account</button>
+    </form>
+    <div class="auth-link">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('regForm').addEventListener('submit', function(e) {
+  let valid = true;
+  const fields = [
+    { id: 'username', errId: 'username-err', check: v => v.trim().length >= 3 },
+    { id: 'email', errId: 'email-err', check: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) },
+    { id: 'password', errId: 'password-err', check: v => v.length >= 6 },
+  ];
+  fields.forEach(f => {
+    const el = document.getElementById(f.id);
+    const err = document.getElementById(f.errId);
+    if (!f.check(el.value)) { el.classList.add('input-error'); err.classList.add('show'); valid = false; }
+    else { el.classList.remove('input-error'); err.classList.remove('show'); }
+  });
+  const pw = document.getElementById('password').value;
+  const cpw = document.getElementById('confirm_password');
+  const cerr = document.getElementById('confirm-err');
+  if (pw !== cpw.value) { cpw.classList.add('input-error'); cerr.classList.add('show'); valid = false; }
+  else { cpw.classList.remove('input-error'); cerr.classList.remove('show'); }
+  if (!valid) e.preventDefault();
+});
+</script>
+{% endblock %}

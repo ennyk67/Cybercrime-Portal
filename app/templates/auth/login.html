@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="container-sm">
+  <div class="auth-card">
+    <h1>Sign in</h1>
+    <p class="subtitle">Enter your username or email and password</p>
+    <form method="POST" id="loginForm" novalidate>
+      <div class="field">
+        <label>Username or email</label>
+        <input type="text" name="identifier" id="identifier" autocomplete="username" required>
+        <div class="error-msg" id="identifier-err">Please enter your username or email</div>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" name="password" id="password" autocomplete="current-password" required>
+        <div class="error-msg" id="password-err">Please enter your password</div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%">Sign in</button>
+    </form>
+    <div class="auth-link">Don't have an account? <a href="{{ url_for('auth.register') }}">Register</a></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+  let valid = true;
+  const id = document.getElementById('identifier');
+  const pw = document.getElementById('password');
+  const idErr = document.getElementById('identifier-err');
+  const pwErr = document.getElementById('password-err');
+  if (!id.value.trim()) { id.classList.add('input-error'); idErr.classList.add('show'); valid = false; } else { id.classList.remove('input-error'); idErr.classList.remove('show'); }
+  if (!pw.value) { pw.classList.add('input-error'); pwErr.classList.add('show'); valid = false; } else { pw.classList.remove('input-error'); pwErr.classList.remove('show'); }
+  if (!valid) e.preventDefault();
+});
+</script>
+{% endblock %}

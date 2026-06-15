@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}All complaints{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div><h1>All complaints</h1><p>System-wide complaint overview</p></div>
+  </div>
+  {% if complaints %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Submitter</th><th>Title</th><th>Type</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for c in complaints %}
+        <tr>
+          <td style="color:var(--text-muted);font-family:monospace">#{{ c.id }}</td>
+          <td>{{ c.submitter.username }}</td>
+          <td>{{ c.title }}</td>
+          <td>{{ c.complaint_type.replace('_',' ').title() }}</td>
+          <td><span class="pill pill-{{ c.status }}">{{ c.status.replace('_',' ').title() }}</span></td>
+          <td style="color:var(--text-muted)">{{ c.submitted_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>
+            <a href="{{ url_for('investigator.complaint_detail', id=c.id) }}" class="btn btn-sm btn-secondary">Manage</a>
+            <a href="{{ url_for('investigator.generate_report', id=c.id) }}" class="btn btn-sm btn-secondary"><i class="ti ti-file-download"></i> PDF</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card" style="text-align:center;padding:48px;">
+    <p style="color:var(--text-muted)">No complaints in the system yet</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

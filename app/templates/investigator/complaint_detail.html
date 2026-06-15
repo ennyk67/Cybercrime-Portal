@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Complaint #{{ complaint.id }} — Investigate{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>Complaint #{{ complaint.id }}</h1>
+      <p>{{ complaint.title }}</p>
+    </div>
+    <a href="{{ url_for('investigator.generate_report', id=complaint.id) }}" class="btn btn-primary"><i class="ti ti-file-download"></i> Download PDF report</a>
+  </div>
+  <div class="detail-grid">
+    <div>
+      <div class="card">
+        <div class="card-title">Complaint details</div>
+        <div class="detail-row"><span class="detail-label">Type</span><span>{{ complaint.complaint_type.replace('_',' ').title() }}</span></div>
+        <div class="detail-row"><span class="detail-label">Status</span><span class="pill pill-{{ complaint.status }}">{{ complaint.status.replace('_',' ').title() }}</span></div>
+        <div class="detail-row"><span class="detail-label">Submitter</span><span>{{ complaint.submitter.username }}</span></div>
+        <div class="detail-row"><span class="detail-label">Submitted</span><span>{{ complaint.submitted_at.strftime('%Y-%m-%d %H:%M') }}</span></div>
+        <div class="detail-row"><span class="detail-label">Assigned to</span><span>{{ complaint.assignee.username if complaint.assignee else '—' }}</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Description</div>
+        <p style="font-size:13px;line-height:1.7;">{{ complaint.description }}</p>
+      </div>
+      <div class="card">
+        <div class="card-title">Investigator notes</div>
+        <p style="font-size:13px;line-height:1.7;color:{{ 'var(--text)' if complaint.notes else 'var(--text-muted)' }}">{{ complaint.notes or 'No notes recorded yet.' }}</p>
+      </div>
+      {% if complaint.evidence %}
+      <div class="card">
+        <div class="card-title">Evidence</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Filename</th><th>Type</th><th>SHA-256 hash</th><th>Blockchain</th><th>Verified</th><th>Uploaded</th></tr></thead>
+            <tbody>
+              {% for item in complaint.evidence %}
+              <tr>
+                <td>{{ item.original_filename }}</td>
+                <td>{{ item.file_type.title() }}</td>
+                <td>
+                  <button class="hash-copy" onclick="copyHash('{{ item.file_hash }}', this)">
+                    {{ item.file_hash[:18] }}…
+                    <i class="ti ti-copy" aria-hidden="true"></i>
+                  </button>
+                </td>
+                <td>{% if item.blockchain_stored %}<span class="chain-yes"><i class="ti ti-circle-check" aria-hidden="true"></i> Stored</span>{% else %}<span class="chain-no">—</span>{% endif %}</td>
+                <td>{% if evidence_verified.get(item.id) %}<span class="verified"><i class="ti ti-circle-check" aria-hidden="true"></i> Verified</span>{% else %}<span class="not-verified"><i class="ti ti-circle-x" aria-hidden="true"></i> Not found</span>{% endif %}</td>
+                <td style="color:var(--text-muted)">{{ item.uploaded_at.strftime('%Y-%m-%d %H:%M') }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    <div>
+      <div class="side-panel">
+        <h3>Update status</h3>
+        <form method="POST">
+          <input type="hidden" name="action" value="update_status">
+          <div class="field">
+            <select name="status" id="statusSelect">
+              <option value="pending" {% if complaint.status=='pending' %}selected{% endif %}>Pending</option>
+              <option value="under_review" {% if complaint.status=='under_review' %}selected{% endif %}>Under review</option>
+              <option value="resolved" {% if complaint.status=='resolved' %}selected{% endif %}>Resolved</option>
+              <option value="closed" {% if complaint.status=='closed' %}selected{% endif %}>Closed</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Update status</button>
+        </form>
+      </div>
+      <div class="side-panel">
+        <h3>Investigation notes</h3>
+        <form method="POST">
+          <input type="hidden" name="action" value="add_notes">
+          <div class="field">
+            <textarea name="notes" rows="5" placeholder="Add investigation notes...">{{ complaint.notes or '' }}</textarea>
+          </div>
+          <button type="submit" class="btn btn-secondary" style="width:100%">Save notes</button>
+        </form>
+      </div>
+      {% if current_user.role in ('officer','admin') %}
+      <div class="side-panel">
+        <h3>Assign investigator</h3>
+        <form method="POST">
+          <input type="hidden" name="action" value="assign">
+          <div class="field">
+            <select name="investigator_id">
+              <option value="">Select investigator...</option>
+              {% for inv in investigators %}
+                <option value="{{ inv.id }}" {% if complaint.assigned_to==inv.id %}selected{% endif %}>{{ inv.username }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-secondary" style="width:100%">Assign</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  <a href="{{ url_for('investigator.dashboard') }}" class="btn btn-secondary"><i class="ti ti-arrow-left"></i> Back to dashboard</a>
+</div>
+{% endblock %}

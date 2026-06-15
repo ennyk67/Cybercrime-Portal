@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>Welcome back, {{ current_user.username }}</h1>
+      <p>You are signed in as <strong>{{ current_user.role }}</strong></p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Quick actions</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      {% if current_user.role in ('citizen','officer') %}
+        <a href="{{ url_for('complaints.submit') }}" class="btn btn-primary"><i class="ti ti-plus"></i> Submit complaint</a>
+      {% endif %}
+      {% if current_user.role == 'citizen' %}
+        <a href="{{ url_for('complaints.my_complaints') }}" class="btn btn-secondary"><i class="ti ti-list"></i> My complaints</a>
+      {% endif %}
+      {% if current_user.role in ('investigator','officer','admin') %}
+        <a href="{{ url_for('investigator.dashboard') }}" class="btn btn-primary"><i class="ti ti-search"></i> Investigator dashboard</a>
+        <a href="{{ url_for('complaints.all_complaints') }}" class="btn btn-secondary"><i class="ti ti-list"></i> All complaints</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
