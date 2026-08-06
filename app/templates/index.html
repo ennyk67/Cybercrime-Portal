@@ -2,8 +2,8 @@
 {% block title %}Cybercrime Portal{% endblock %}
 {% block content %}
 <div class="hero">
-  <h1>Blockchain-based <span>cybercrime</span> reporting</h1>
-  <p>Submit complaints and upload digital evidence. Every file is hashed with SHA-256 and stored immutably on an Ethereum smart contract.</p>
+  <h1>Report <span>cybercrime</span> with evidence that holds up</h1>
+  <p>File a complaint and attach your evidence. We hash every file with SHA-256 and record that hash on an Ethereum smart contract, so no one can quietly edit or delete it later.</p>
   <div class="hero-btns">
     <a href="{{ url_for('auth.register') }}" class="btn btn-primary"><i class="ti ti-plus"></i> Get started</a>
     <a href="{{ url_for('auth.login') }}" class="btn btn-secondary">Login</a>
@@ -18,7 +18,7 @@
   <div class="feature-item">
     <div class="feature-icon"><i class="ti ti-link" aria-hidden="true"></i></div>
     <h3>On-chain storage</h3>
-    <p>Hashes are written to an Ethereum smart contract — immutable and traceable.</p>
+    <p>Hashes get written to an Ethereum smart contract, so they can't be changed or deleted later.</p>
   </div>
   <div class="feature-item">
     <div class="feature-icon"><i class="ti ti-file-certificate" aria-hidden="true"></i></div>

@@ -15,6 +15,13 @@ def register():
         email = request.form.get('email', '').strip()
         password = request.form.get('password', '')
         confirm_password = request.form.get('confirm_password', '')
+        role = request.form.get('role', 'citizen').strip()
+
+        # Only citizen and officer can self-register. Investigator and admin
+        # accounts are provisioned by an administrator, so anything else
+        # submitted here falls back to citizen rather than being trusted.
+        if role not in ('citizen', 'officer'):
+            role = 'citizen'
 
         if not username or not email or not password:
             flash('All fields are required.', 'error')
@@ -32,7 +39,7 @@ def register():
             flash('Email already registered.', 'error')
             return render_template('auth/register.html')
 
-        user = User(username=username, email=email, role='citizen')
+        user = User(username=username, email=email, role=role)
         user.set_password(password)
         db.session.add(user)
         db.session.commit()

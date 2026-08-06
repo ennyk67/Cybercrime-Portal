@@ -7,6 +7,28 @@
     <p class="subtitle">Fill in your details to get started</p>
     <form method="POST" id="regForm" novalidate>
       <div class="field">
+        <label>I'm registering as</label>
+        <div class="role-select">
+          <div class="role-option">
+            <input type="radio" name="role" id="role-citizen" value="citizen" checked>
+            <label for="role-citizen">
+              <i class="ti ti-user" aria-hidden="true"></i>
+              <span class="role-name">Citizen</span>
+              <span class="role-desc">Report an incident that happened to you</span>
+            </label>
+          </div>
+          <div class="role-option">
+            <input type="radio" name="role" id="role-officer" value="officer">
+            <label for="role-officer">
+              <i class="ti ti-badge" aria-hidden="true"></i>
+              <span class="role-name">Officer</span>
+              <span class="role-desc">Investigate and manage cases as police staff</span>
+            </label>
+          </div>
+        </div>
+        <div class="field-note">Investigator and admin accounts aren't self-registered. An administrator sets those up once your identity is verified.</div>
+      </div>
+      <div class="field">
         <label>Username</label>
         <input type="text" name="username" id="username" required minlength="3">
         <div class="error-msg" id="username-err">Username must be at least 3 characters</div>

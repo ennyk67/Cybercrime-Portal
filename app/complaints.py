@@ -9,6 +9,7 @@ from werkzeug.utils import secure_filename
 from . import db
 from .models import Complaint, Evidence
 from .blockchain import store_evidence_on_chain
+from .ipfs_storage import upload_to_ipfs
 
 complaints = Blueprint('complaints', __name__, url_prefix='/complaints')
 
@@ -37,7 +38,7 @@ def get_file_type(extension):
 
 
 def can_submit(role):
-    return role in {'citizen', 'officer'}
+    return role == 'citizen'
 
 
 def can_view_all(role):
@@ -103,12 +104,15 @@ def submit():
             with open(file_path, 'wb') as saved_file:
                 saved_file.write(file_contents)
 
+            ipfs_cid = upload_to_ipfs(file_contents, original_filename)
+
             evidence = Evidence(
                 filename=unique_filename,
                 original_filename=original_filename,
                 file_type=get_file_type(extension),
                 file_hash=file_hash,
                 complaint_id=complaint.id,
+                ipfs_cid=ipfs_cid,
             )
             db.session.add(evidence)
             db.session.flush()

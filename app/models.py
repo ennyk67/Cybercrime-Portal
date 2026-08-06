@@ -64,4 +64,5 @@ class Evidence(db.Model):
     complaint_id = db.Column(db.Integer, db.ForeignKey('complaint.id'), nullable=False)
     notes = db.Column(db.Text, nullable=True)
     tx_hash = db.Column(db.String(66), nullable=True)
+    ipfs_cid = db.Column(db.String(100), nullable=True) 
     blockchain_stored = db.Column(db.Boolean, default=False)
