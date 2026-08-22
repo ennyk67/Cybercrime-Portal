@@ -67,10 +67,10 @@ def create_app():
         db.create_all()
         inspector = inspect(db.engine)
 
-    if 'complaint' in inspector.get_table_names():
-        complaint_columns = {
-            column['name']
-            for column in inspector.get_columns('complaint')
+        if 'complaint' in inspector.get_table_names():
+             complaint_columns = {
+                 column['name']
+                for column in inspector.get_columns('complaint')
         }
 
         with db.engine.begin() as connection:
