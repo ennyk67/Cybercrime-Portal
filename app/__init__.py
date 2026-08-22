@@ -1,6 +1,7 @@
 from flask import Flask, app
 from flask_login import LoginManager
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import inspect, text
 import os
 import shutil
 
@@ -63,6 +64,26 @@ def create_app():
     app.register_blueprint(investigator)
 
     with app.app_context():
-        db.create_all()
+    db.create_all()
 
-    return app
+    # Upgrade existing SQLite databases when new columns are added
+    inspector = inspect(db.engine)
+
+    if 'complaint' in inspector.get_table_names():
+        complaint_columns = {
+            column['name']
+            for column in inspector.get_columns('complaint')
+        }
+
+        with db.engine.begin() as connection:
+            if 'notes' not in complaint_columns:
+                connection.execute(
+                    text('ALTER TABLE complaint ADD COLUMN notes TEXT')
+                )
+
+            if 'resolved_at' not in complaint_columns:
+                connection.execute(
+                    text('ALTER TABLE complaint ADD COLUMN resolved_at DATETIME')
+                )
+
+return app
