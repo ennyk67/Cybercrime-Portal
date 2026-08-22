@@ -85,4 +85,5 @@ def create_app():
                 connection.execute(
                     text('ALTER TABLE complaint ADD COLUMN resolved_at DATETIME')
                 )
-                return app
+
+    return app
