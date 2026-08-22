@@ -64,7 +64,7 @@ def create_app():
     app.register_blueprint(investigator)
 
     with app.app_context():
-    db.create_all()
+        db.create_all()
 
     # Upgrade existing SQLite databases when new columns are added
     inspector = inspect(db.engine)
@@ -85,5 +85,4 @@ def create_app():
                 connection.execute(
                     text('ALTER TABLE complaint ADD COLUMN resolved_at DATETIME')
                 )
-
-return app
+                return app
