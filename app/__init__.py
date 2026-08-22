@@ -65,30 +65,48 @@ def create_app():
 
     with app.app_context():
         db.create_all()
+                # Upgrade existing SQLite databases with newly added columns
         inspector = inspect(db.engine)
 
         if 'complaint' in inspector.get_table_names():
-             complaint_columns = {
-                 column['name']
+            complaint_columns = {
+                column['name']
                 for column in inspector.get_columns('complaint')
-        }
+            }
 
-        with db.engine.begin() as connection:
-
-            if 'notes' not in complaint_columns:
-                connection.execute(
-                    text(
-                        'ALTER TABLE complaint '
-                        'ADD COLUMN notes TEXT'
+            with db.engine.begin() as connection:
+                if 'notes' not in complaint_columns:
+                    connection.execute(
+                        text('ALTER TABLE complaint ADD COLUMN notes TEXT')
                     )
-                )
 
-            if 'resolved_at' not in complaint_columns:
-                connection.execute(
-                    text(
-                        'ALTER TABLE complaint '
-                        'ADD COLUMN resolved_at DATETIME'
+                if 'resolved_at' not in complaint_columns:
+                    connection.execute(
+                        text('ALTER TABLE complaint ADD COLUMN resolved_at DATETIME')
                     )
-                )
 
+        if 'evidence' in inspector.get_table_names():
+            evidence_columns = {
+                column['name']
+                for column in inspector.get_columns('evidence')
+            }
+
+            with db.engine.begin() as connection:
+                if 'tx_hash' not in evidence_columns:
+                    connection.execute(
+                        text('ALTER TABLE evidence ADD COLUMN tx_hash TEXT')
+                    )
+
+                if 'ipfs_cid' not in evidence_columns:
+                    connection.execute(
+                        text('ALTER TABLE evidence ADD COLUMN ipfs_cid TEXT')
+                    )
+
+                if 'blockchain_stored' not in evidence_columns:
+                    connection.execute(
+                        text(
+                            'ALTER TABLE evidence '
+                            'ADD COLUMN blockchain_stored BOOLEAN DEFAULT 0'
+                        )
+                    )
     return app
